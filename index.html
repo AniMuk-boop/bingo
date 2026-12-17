@@ -223,3 +223,387 @@
       border-color: var(--win);
       box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
     }
+
+    .cell.win .cell-title,
+    .cell.win .cell-desc {
+      color: #FFFFFF;
+    }
+
+    .cell.win .check-badge {
+      background: #FFFFFF;
+      color: var(--win);
+    }
+
+    .cell.win .lock-tag {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      color: var(--navy);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      border-color: #CBD5E1;
+      background: #F8FAFC;
+    }
+
+    .btn-primary {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: #00A3D6;
+      border-color: #00A3D6;
+    }
+
+    /* Host Caller & QR Drawer */
+    .host-panel {
+      display: none;
+      margin-top: 18px;
+      background: #FFFFFF;
+      border: 2px solid var(--navy);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0, 46, 110, 0.1);
+    }
+
+    .host-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .host-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .host-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .call-stage {
+      background: var(--bg);
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .call-stage .now-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .call-stage .now-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 3px;
+    }
+
+    .call-stage .now-desc {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .called-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      background: var(--cyan-soft);
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .qr-section {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      text-align: center;
+    }
+
+    .qr-section p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .qr-box {
+      display: inline-block;
+      padding: 10px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .qr-box img {
+      display: block;
+      width: 170px;
+      height: 170px;
+    }
+
+    .url-display {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="pill"><span class="pill-dot"></span> Stress Management · Paytm</div>
+    <h1>Colleague Bingo: <span>Stress Edition</span></h1>
+    <p class="sub">Tap squares as Ishani calls them out. First full line wins — shout <strong>BINGO</strong> or type it in chat!</p>
+  </header>
+
+  <div class="meta-bar">
+    <span class="card-id" id="cardIdLabel">Card #0000</span>
+    <span id="markCountLabel">1 / 9 marked</span>
+  </div>
+
+  <div id="winBanner" class="win-banner">
+    🎉 BINGO! Unmute &amp; shout BINGO (or drop your Card # in chat)!
+  </div>
+
+  <div id="grid" class="grid"></div>
+
+  <div class="controls">
+    <button class="btn" onclick="generateNewCard(true)">↻ New Card</button>
+    <button class="btn" onclick="toggleHost()">🎤 Host Caller &amp; QR</button>
+  </div>
+
+  <div id="hostPanel" class="host-panel">
+    <div class="host-header">
+      <div class="host-title">Facilitator Caller (<span id="callCount">0</span> / 18)</div>
+      <div class="host-actions">
+        <button class="btn btn-primary" onclick="drawNext()">🎲 Draw Next</button>
+        <button class="btn" onclick="resetCaller()">Reset</button>
+      </div>
+    </div>
+
+    <div id="callStage" class="call-stage">
+      <div class="now-desc">Tap <strong>Draw Next</strong> to call out the first archetype</div>
+    </div>
+
+    <div id="calledList" class="called-chips"></div>
+
+    <div class="qr-section">
+      <p><strong>Scan to get your unique Bingo card:</strong></p>
+      <div class="qr-box">
+        <img id="qrImg" alt="Scan for Colleague Bingo" />
+      </div>
+      <div id="liveUrlText" class="url-display"></div>
+    </div>
+  </div>
+
+  <script>
+    const FREE_SPACE = {
+      t: "FREE SPACE",
+      d: "A meeting that could’ve been an email."
+    };
+
+    const POOL = [
+      // Original 8 from Slide 26
+      { t: "The Fire-Starter", d: "Everything is urgent. Everything." },
+      { t: "The 6 PM “Quick Call?”", d: "Never quick. Never at 10 AM." },
+      { t: "The Doom Forecaster", d: "This will definitely go wrong." },
+      { t: "The Credit Collector", d: "Your idea. Their slide." },
+      { t: "The Silent Sigher", d: "Big sigh. Zero details." },
+      { t: "The Vent Spiral", d: "Complaint loops. No exits." },
+      { t: "“Per My Last Email”", d: "Polite. Sharp. Everyone CC’d." },
+      { t: "The “I’m Fine”", d: "They are not fine." },
+      // 10 matching workplace-stress archetypes so cards don't all tie at once
+      { t: "The Calendar Tetris Pro", d: "Triple-booked. Joins two calls at once." },
+      { t: "The “Gentle Reminder”", d: "Not gentle. Third follow-up today." },
+      { t: "The Ghost Typer", d: "“Typing…” for 6 minutes. Sends “Ok.”" },
+      { t: "The Reply-All Warrior", d: "400 people CC’d on a 2-person question." },
+      { t: "The Tab Hoarder", d: "97 open Chrome tabs. Shares screen anyway." },
+      { t: "The Deck Perfectionist", d: "Aligning font sizes 3 minutes before live." },
+      { t: "The Lunch-Desk Hero", d: "Eating cold food on mute since 2023." },
+      { t: "The Scope Creeper", d: "“Just one tiny tweak” — rewrites the whole plan." },
+      { t: "The Mystery Pinger", d: "Sends “Hi” on chat. Vanishes for an hour." },
+      { t: "The Coffee IV Drip", d: "Fourth cup before noon. Powered by cortisol." }
+    ];
+
+    const WIN_LINES = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+      [0, 3, 6], [1, 4, 7], [2, 5, 8], // cols
+      [0, 4, 8], [2, 4, 6]             // diagonals
+    ];
+
+    const STORAGE_KEY = "paytm_colleague_bingo_v2";
+    let card = [];
+    let marked = [];
+    let cardId = 1000;
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ card, marked, cardId }));
+      } catch (e) {}
+    }
+
+    function init() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.card) && parsed.card.length === 9) {
+            card = parsed.card;
+            marked = parsed.marked;
+            cardId = parsed.cardId || Math.floor(1000 + Math.random() * 9000);
+            render();
+            setupQR();
+            return;
+          }
+        }
+      } catch (e) {}
+      generateNewCard(false);
+      setupQR();
+    }
+
+    function generateNewCard(confirmFirst) {
+      if (confirmFirst && !confirm("Generate a fresh Bingo card? Your current marks will reset.")) {
+        return;
+      }
+      const picked = shuffle(POOL).slice(0, 8);
+      picked.splice(4, 0, FREE_SPACE);
+      card = picked;
+      marked = [false, false, false, false, true, false, false, false, false];
+      cardId = Math.floor(1000 + Math.random() * 9000);
+      saveState();
+      render();
+    }
+
+    function toggleCell(idx) {
+      if (idx === 4) return; // Free space stays locked
+      marked[idx] = !marked[idx];
+      saveState();
+      render();
+    }
+
+    function render() {
+      document.getElementById("cardIdLabel").textContent = "Card #" + cardId;
+      const totalMarked = marked.filter(Boolean).length;
+      document.getElementById("markCountLabel").textContent = totalMarked + " / 9 marked";
+
+      const winCells = new Set();
+      WIN_LINES.forEach(line => {
+        if (line.every(i => marked[i])) {
+          line.forEach(i => winCells.add(i));
+        }
+      });
+
+      document.getElementById("winBanner").style.display = winCells.size > 0 ? "block" : "none";
+
+      const gridEl = document.getElementById("grid");
+      gridEl.innerHTML = card.map((item, idx) => {
+        const classes = [
+          "cell",
+          marked[idx] ? "marked" : "",
+          winCells.has(idx) ? "win" : ""
+        ].filter(Boolean).join(" ");
+
+        return `
+          <div class="${classes}" onclick="toggleCell(${idx})">
+            <span class="check-badge">✓</span>
+            ${idx === 4 ? '<span class="lock-tag">Locked</span>' : ''}
+            <div class="cell-title">${item.t}</div>
+            <div class="cell-desc">${item.d}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Host Caller & QR Logic
+    let callerDeck = shuffle(POOL);
+    let calledHistory = [];
+
+    function toggleHost() {
+      const panel = document.getElementById("hostPanel");
+      panel.style.display = panel.style.display === "block" ? "none" : "block";
+    }
+
+    function drawNext() {
+      if (callerDeck.length === 0) return;
+      const next = callerDeck.pop();
+      calledHistory.unshift(next);
+
+      document.getElementById("callCount").textContent = calledHistory.length;
+      document.getElementById("callStage").innerHTML = `
+        <div class="now-label">Now Calling #${calledHistory.length}</div>
+        <div class="now-title">${next.t}</div>
+        <div class="now-desc">${next.d}</div>
+      `;
+
+      document.getElementById("calledList").innerHTML = calledHistory
+        .map(item => `<span class="chip">${item.t}</span>`)
+        .join("");
+    }
+
+    function resetCaller() {
+      callerDeck = shuffle(POOL);
+      calledHistory = [];
+      document.getElementById("callCount").textContent = "0";
+      document.getElementById("callStage").innerHTML = `
+        <div class="now-desc">Tap <strong>Draw Next</strong> to call out the first archetype</div>
+      `;
+      document.getElementById("calledList").innerHTML = "";
+    }
+
+    function setupQR() {
+      const url = window.location.href;
+      const qrApi = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&color=002E6E&data=" + encodeURIComponent(url);
+      document.getElementById("qrImg").src = qrApi;
+      document.getElementById("liveUrlText").textContent = url;
+    }
+
+    init();
+  </script>
+</body>
+</html>
